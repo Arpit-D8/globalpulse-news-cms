@@ -100,6 +100,17 @@ const ArticleSchema = new Schema(
       trim: true,
       maxlength: [2048, "Canonical URL must be at most 2048 characters"],
     },
+    // Original publisher URL and name for attribution and editorial verification.
+    sourceUrl: {
+      type: String,
+      trim: true,
+      maxlength: [2048, "Source URL must be at most 2048 characters"],
+    },
+    sourceName: {
+      type: String,
+      trim: true,
+      maxlength: [200, "Source name must be at most 200 characters"],
+    },
     publishedAt: {
       type: Date,
     },
@@ -127,6 +138,9 @@ const ArticleSchema = new Schema(
 
 // Indexes for common query patterns.
 // Note: slug already has unique: true (implicit unique index).
+// Sparse unique index prevents the same provider URL being imported twice.
+ArticleSchema.index({ sourceUrl: 1 }, { unique: true, sparse: true });
+
 ArticleSchema.index({ status: 1 });
 ArticleSchema.index({ category: 1, status: 1 });
 ArticleSchema.index({ author: 1, status: 1 });
