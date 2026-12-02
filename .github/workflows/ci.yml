@@ -42,6 +42,13 @@ jobs:
           NODE_ENV: production
           MONGODB_URI: mongodb://localhost:27017/news-website-test
           AUTH_URL: http://localhost:3000
+          # CI-only placeholders: never use these values in a deployed environment.
+          NEXTAUTH_SECRET: ci-only-not-a-real-session-secret
+          ADMIN_EMAIL: ci-admin@example.invalid
+          ADMIN_PASSWORD: ci-only-not-a-real-password
+          CLOUDINARY_CLOUD_NAME: ci-placeholder
+          CLOUDINARY_API_KEY: ci-placeholder
+          CLOUDINARY_API_SECRET: ci-placeholder
 
   # Production deployment: main branch only
   deploy:
