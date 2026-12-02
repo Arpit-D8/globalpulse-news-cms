@@ -44,6 +44,13 @@ jobs:
           NODE_ENV: production
           MONGODB_URI: mongodb://localhost:27017/news-website-test
           AUTH_URL: http://localhost:3000
+          NEXTAUTH_SECRET: ci-only-placeholder-secret-not-for-production
+          ADMIN_EMAIL: ci-admin@example.invalid
+          ADMIN_PASSWORD: ci-only-placeholder-password
+          CLOUDINARY_CLOUD_NAME: ci-placeholder
+          CLOUDINARY_API_KEY: ci-placeholder
+          CLOUDINARY_API_SECRET: ci-placeholder
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
       - name: Upload build artifacts
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
