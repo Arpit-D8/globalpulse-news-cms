@@ -58,8 +58,15 @@ export async function POST(request: Request) {
           .replace(/^-|-$/g, "");
 
         const existing = await Article.findOne({
-          $or: [{ sourceUrl: article.url }, { slug: baseSlug }],
-        }).select("_id");
+          $or: [
+            { sourceUrl: article.url },
+            { slug: baseSlug },
+            // Also catches legacy imports created before sourceUrl was stored.
+            { title: article.title },
+          ],
+        })
+          .collation({ locale: "en", strength: 2 })
+          .select("_id");
 
         if (existing) {
           skipped++;
