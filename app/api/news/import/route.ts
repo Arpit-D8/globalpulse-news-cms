@@ -50,83 +50,15 @@ export async function POST(request: Request) {
 
     for (const article of articles) {
       try {
-        // --- Duplicate detection must happen BEFORE generating a unique slug.
-        // Otherwise every repeat import receives a new suffix and bypasses the check.
+        // Check the stable provider URL and the unsuffixed title slug first.
+        // Do not generate a unique slug until after duplicate detection.
         const baseSlug = article.title
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
 
         const existing = await Article.findOne({
-          $or: [
-            { sourceUrl: article.url },
-            { title: { $regex: new RegExp(`^${article.title.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\        // --- Slug: use project's unique-slug helper ---
-        const baseSlug = article.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "");
-        const slug = await generateArticleSlug(baseSlug);
-
-        // --- Duplicate check by slug ---
-        const existing = await Article.findOne({ slug });
-        if (existing) {
-          skipped++;
-          continue;
-        }")}import { connectDB } from "@/lib/mongodb";
-import Article from "@/models/Article";
-import Category from "@/models/Category";
-import Media from "@/models/Media";
-import Author from "@/models/Author";
-import { uploadImage } from "@/lib/services/media.service";
-import { generateUniqueSlug as generateArticleSlug } from "@/lib/services/article.service";
-import { authorExists, createAuthor } from "@/lib/services/author.service";
-import { getTagBySlug, createTag } from "@/lib/services/tag.service";
-import { generateSlug } from "@/lib/slug";
-
-import {
-  NewsAPIProvider,
-  NewsManager,
-} from "@/services/ai/news";
-import { successResponse, handleService } from "@/lib/api/response";
-import { requireAdmin } from "@/lib/auth-guard";
-import { checkRateLimit } from "@/lib/rate-limit";
-
-// ---------------------------------------------------------------------------
-// POST /api/news/import
-// ---------------------------------------------------------------------------
-
-/**
- * Import articles from the NewsAPI provider into the database.
- *
- * Skips articles that already exist (slug match). Returns import
- * statistics (imported, skipped, failed, total).
- */
-export async function POST(request: Request) {
-  // Rate limit: 2 requests/minute/IP
-  const rateLimitResult = await checkRateLimit(request, "news:import");
-  if (rateLimitResult) {
-    return rateLimitResult;
-  }
-
-  return handleService(async () => {
-    await requireAdmin();
-    await connectDB();
-
-    const manager = new NewsManager([new NewsAPIProvider()]);
-    const articles = await manager.fetchAllNews();
-
-    let imported = 0;
-    let skipped = 0;
-    let failed = 0;
-    let tagsCreated = 0;
-    let tagsReused = 0;
-    let tagsSkipped = 0;
-
-    for (const article of articles) {
-      try {
-, "i") } },
-            { slug: baseSlug },
-          ],
+          $or: [{ sourceUrl: article.url }, { slug: baseSlug }],
         }).select("_id");
 
         if (existing) {
@@ -134,9 +66,7 @@ export async function POST(request: Request) {
           continue;
         }
 
-        // Generate a unique slug only after confirming this is a new article.
         const slug = await generateArticleSlug(baseSlug);
-
         // --- Category resolution ---
         let categoryId: string | null = null;
         const categoryName = (article.category as string) || "India";
