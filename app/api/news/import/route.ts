@@ -50,20 +50,30 @@ export async function POST(request: Request) {
 
     for (const article of articles) {
       try {
-        // --- Slug: use project's unique-slug helper ---
+        // Check the stable provider URL and the unsuffixed title slug first.
+        // Do not generate a unique slug until after duplicate detection.
         const baseSlug = article.title
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
-        const slug = await generateArticleSlug(baseSlug);
 
-        // --- Duplicate check by slug ---
-        const existing = await Article.findOne({ slug });
+        const existing = await Article.findOne({
+          $or: [
+            { sourceUrl: article.url },
+            { slug: baseSlug },
+            // Also catches legacy imports created before sourceUrl was stored.
+            { title: article.title },
+          ],
+        })
+          .collation({ locale: "en", strength: 2 })
+          .select("_id");
+
         if (existing) {
           skipped++;
           continue;
         }
 
+        const slug = await generateArticleSlug(baseSlug);
         // --- Category resolution ---
         let categoryId: string | null = null;
         const categoryName = (article.category as string) || "India";
@@ -297,6 +307,8 @@ export async function POST(request: Request) {
           author: authorId,
           status: "draft",
           publishedAt: article.publishedAt,
+          sourceUrl: article.url,
+          sourceName: article.source,
           tags: tagIds,
         });
 

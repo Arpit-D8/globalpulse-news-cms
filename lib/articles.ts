@@ -30,6 +30,8 @@ type ArticleRecord = {
   isBreaking?: boolean | null;
   isFeatured?: boolean | null;
   status?: ArticleStatus | null;
+  sourceUrl?: string | null;
+  sourceName?: string | null;
   publishedAt?: Date | string | null;
   createdAt?: Date | string | null;
   updatedAt?: Date | string | null;
@@ -110,6 +112,8 @@ export function serializeArticle(article: ArticleRecord): Article {
     isBreaking: Boolean(article.isBreaking),
     isFeatured: Boolean(article.isFeatured),
     status: article.status ?? "draft",
+    sourceUrl: article.sourceUrl ?? "",
+    sourceName: article.sourceName ?? "",
     publishedAt: article.publishedAt ? toIsoDate(article.publishedAt) : "",
     createdAt,
     updatedAt: toIsoDate(article.updatedAt, createdAt),
