@@ -58,6 +58,8 @@ type PublicArticle = {
   isBreaking: boolean;
   isFeatured: boolean;
   status: ArticleType["status"];
+  sourceUrl: string;
+  sourceName: string;
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
