@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
           "default-src 'self'",
           "script-src 'self' 'unsafe-inline' https://res.cloudinary.com https://upload.cloudinary.com https://api.cloudinary.com",
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: https://*.cloudinary.com https://images.unsplash.com",
+          "img-src 'self' data: https:",
           "font-src 'self'",
           "connect-src 'self' https://res.cloudinary.com https://upload.cloudinary.com https://api.cloudinary.com https://*.googleapis.com",
           "frame-src 'self'",
