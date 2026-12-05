@@ -56,12 +56,21 @@ export async function PUT(
     // Transform ArticleForm field names → Mongoose field names.
     const transformed: Record<string, unknown> = {};
     if (data.title !== undefined) transformed.title = data.title;
-    if (data.slug !== undefined) transformed.slug = data.slug;
+    // Preserve the current slug when the form submits it unchanged. The
+    // uniqueness generator must not treat the article's own slug as a conflict.
+    if (data.slug !== undefined) {
+      const currentArticle = await getArticleById(id);
+      if (data.slug !== currentArticle.slug) transformed.slug = data.slug;
+    }
     if (data.summary !== undefined) transformed.summary = data.summary;
     if (data.content !== undefined) transformed.content = data.content;
     if (data.authorId !== undefined) transformed.author = data.authorId;
     if (data.categoryId !== undefined) transformed.category = data.categoryId;
-    if (data.featuredImageId !== undefined) transformed.featuredImage = data.featuredImageId;
+    // Empty image IDs are not valid MongoDB ObjectIds. Use null to explicitly
+    // clear the optional reference instead of passing an empty string.
+    if (data.featuredImageId !== undefined) {
+      transformed.featuredImage = data.featuredImageId || null;
+    }
     if (data.tags !== undefined) transformed.tags = data.tags;
     if (data.status !== undefined) transformed.status = data.status;
     if (data.isBreaking !== undefined) transformed.isBreaking = data.isBreaking;
