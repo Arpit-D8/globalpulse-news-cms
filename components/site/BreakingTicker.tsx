@@ -20,13 +20,13 @@ export function BreakingTicker({ articles }: BreakingTickerProps) {
 
   return (
     <section className="border-y border-red-800 bg-red-700 text-white">
-      <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center overflow-hidden px-4">
-        <div className="inline-flex items-center gap-2 bg-neutral-950 px-3 py-3 text-sm font-black uppercase">
+      <div className="mx-auto grid min-w-0 max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center px-2 sm:px-4">
+        <div className="inline-flex shrink-0 items-center gap-2 bg-neutral-950 px-2.5 py-3 text-xs font-black uppercase sm:px-3 sm:text-sm">
           <FaBolt aria-hidden="true" className="text-amber-300" />
           Breaking
         </div>
-        <div className="ticker-mask overflow-hidden">
-          <div className="ticker-track flex min-w-max items-center gap-8 py-3 text-sm font-semibold">
+        <div className="ticker-mask min-w-0 overflow-hidden pl-3">
+          <div className="ticker-track flex w-max items-center gap-8 py-3 text-xs font-semibold sm:text-sm">
             {[...items, ...items].map((article, index) =>
               article.slug ? (
                 <Link
