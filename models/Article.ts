@@ -95,6 +95,17 @@ const ArticleSchema = new Schema(
       trim: true,
       maxlength: [200, "SEO description must be at most 200 characters"],
     },
+    // Original publisher attribution for metadata-only news imports.
+    sourceName: {
+      type: String,
+      trim: true,
+      maxlength: [200, "Source name must be at most 200 characters"],
+    },
+    sourceAuthor: {
+      type: String,
+      trim: true,
+      maxlength: [200, "Source author must be at most 200 characters"],
+    },
     canonicalUrl: {
       type: String,
       trim: true,
