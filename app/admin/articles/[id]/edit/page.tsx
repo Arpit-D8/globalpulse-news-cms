@@ -16,8 +16,12 @@ type PageState =
   | { status: "ready" };
 
 type ApiError = {
-  message: string;
+  message?: string;
   details?: Record<string, string>;
+  error?: {
+    message?: string;
+    details?: Record<string, string>;
+  };
 };
 
 /**
@@ -286,11 +290,15 @@ export default function EditArticlePage() {
 
       if (!response.ok) {
         const apiError = (await response.json()) as ApiError;
-        const message = apiError?.message || "Failed to update article";
+        const message =
+          apiError?.error?.message ||
+          apiError?.message ||
+          "Failed to update article";
+        const details = apiError?.error?.details || apiError?.details;
 
         // Map API validation errors to fields if available.
-        if (apiError.details) {
-          setErrors((prev) => ({ ...prev, ...apiError.details }));
+        if (details) {
+          setErrors((prev) => ({ ...prev, ...details }));
         } else {
           setErrors({ title: message, slug: undefined, summary: undefined, content: undefined, authorId: undefined, categoryId: undefined, featuredImageId: undefined, tags: undefined, seoTitle: undefined, seoDescription: undefined, canonicalUrl: undefined, isFeatured: undefined, status: undefined });
         }
