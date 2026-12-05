@@ -6,12 +6,9 @@ import { useState } from "react";
 type NewsArticle = {
   id: string;
   title: string;
-  description?: string;
-  content?: string;
   source?: string;
   author?: string;
   category?: string;
-  image?: string;
   url: string;
   publishedAt?: string;
 };
@@ -285,18 +282,6 @@ export default function NewsFetcherPage() {
                 background: "white",
               }}
             >
-              {article.image && (
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  style={{
-                    width: "100%",
-                    height: "190px",
-                    objectFit: "cover",
-                  }}
-                />
-              )}
-
               <div style={{ padding: "16px" }}>
                 <p
                   style={{
@@ -322,14 +307,8 @@ export default function NewsFetcherPage() {
                   {article.title}
                 </h3>
 
-                <p
-                  style={{
-                    color: "#555",
-                    fontSize: "14px",
-                    lineHeight: "1.5",
-                  }}
-                >
-                  {article.description || "No description available."}
+                <p style={{ color: "#555", fontSize: "14px", lineHeight: "1.5" }}>
+                  Reference only. Open the publisher's original report and write an independently verified article.
                 </p>
 
                 {article.publishedAt && (
