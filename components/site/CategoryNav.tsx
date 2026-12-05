@@ -14,12 +14,15 @@ export function CategoryNav({ variant = "light" }: { variant?: CategoryNavVarian
   const style = variantStyles[variant];
 
   return (
-    <nav aria-label="Category navigation" className="flex flex-wrap gap-2">
+    <nav
+      aria-label="Category navigation"
+      className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+    >
       {CATEGORIES.map((category) => (
         <Link
           key={category}
           href={`/category/${CATEGORY_CONFIG[category].slug}`}
-          className={`${style} px-3 py-2 text-sm font-bold uppercase transition`}
+          className={`${style} shrink-0 px-3 py-2 text-xs font-bold uppercase transition sm:text-sm`}
         >
           {category}
         </Link>
