@@ -16,6 +16,7 @@ import {
 import { successResponse, handleService } from "@/lib/api/response";
 import { requireAdmin } from "@/lib/auth-guard";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { timingSafeEqual } from "node:crypto";
 
 // ---------------------------------------------------------------------------
 // POST /api/news/import
@@ -27,6 +28,22 @@ import { checkRateLimit } from "@/lib/rate-limit";
  * Skips articles that already exist (slug match). Returns import
  * statistics (imported, skipped, failed, total).
  */
+function isAuthorizedCronRequest(request: Request): boolean {
+  const secret = process.env.CRON_SECRET;
+  const authorization = request.headers.get("authorization");
+
+  if (!secret || !authorization?.startsWith("Bearer ")) return false;
+
+  const provided = Buffer.from(authorization.slice("Bearer ".length));
+  const expected = Buffer.from(secret);
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
+
+// Vercel Cron sends GET requests; reuse the existing import pipeline.
+export async function GET(request: Request) {
+  return POST(request);
+}
+
 export async function POST(request: Request) {
   // Rate limit: 2 requests/minute/IP
   const rateLimitResult = await checkRateLimit(request, "news:import");
@@ -35,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   return handleService(async () => {
-    await requireAdmin();
+    if (!isAuthorizedCronRequest(request)) await requireAdmin();
     await connectDB();
 
     const manager = new NewsManager([new NewsAPIProvider()]);
