@@ -27,9 +27,9 @@ type ArticlePageProps = {
  */
 function sanitizeArticleHtml(input: string): string {
   const withoutDangerousBlocks = input
-    .replace(/<!--[\\s\\S]*?-->/g, "")
-    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
-    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\\b[^>]*\\/?\\s*>/gi, "");
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\b[^>]*\/?\s*>/gi, "");
 
   const allowedTags = new Set([
     "p", "br", "h1", "h2", "h3", "h4", "blockquote", "ul", "ol", "li",
@@ -38,24 +38,24 @@ function sanitizeArticleHtml(input: string): string {
   ]);
 
   return withoutDangerousBlocks.replace(
-    /<\\/?([a-z][a-z0-9-]*)\\b([^>]*)>/gi,
+    /<\/?([a-z][a-z0-9-]*)\b([^>]*)>/gi,
     (match, rawTag: string, rawAttributes: string) => {
       const tag = rawTag.toLowerCase();
       if (!allowedTags.has(tag)) return "";
-      const closing = /^<\\//.test(match);
+      const closing = /^<\//.test(match);
       if (closing) return ["br", "hr", "img"].includes(tag) ? "" : `</${tag}>`;
       if (["br", "hr"].includes(tag)) return `<${tag}>`;
 
       if (tag === "a") {
-        const href = rawAttributes.match(/\\bhref\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
-        const safeHref = /^(https?:|mailto:|\\/)/i.test(href) ? href.replace(/["<>]/g, "") : "";
+        const href = rawAttributes.match(/\bhref\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+        const safeHref = /^(https?:|mailto:|\/)/i.test(href) ? href.replace(/["<>]/g, "") : "";
         return safeHref ? `<a href="${safeHref}" rel="nofollow noopener noreferrer">` : "<a>";
       }
 
       if (tag === "img") {
-        const src = rawAttributes.match(/\\bsrc\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
-        const alt = rawAttributes.match(/\\balt\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
-        if (!/^(https?:|\\/)/i.test(src)) return "";
+        const src = rawAttributes.match(/\bsrc\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+        const alt = rawAttributes.match(/\balt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+        if (!/^(https?:|\/)/i.test(src)) return "";
         return `<img src="${src.replace(/["<>]/g, "")}" alt="${alt.replace(/["<>]/g, "")}">`;
       }
 
@@ -65,12 +65,12 @@ function sanitizeArticleHtml(input: string): string {
 }
 
 function ArticleBody({ content }: { content: string }) {
-  const looksLikeHtml = /<\\/?[a-z][^>]*>/i.test(content);
+  const looksLikeHtml = /<\/?[a-z][^>]*>/i.test(content);
   const html = looksLikeHtml
     ? sanitizeArticleHtml(content)
     : content
-        .split(/\\n{2,}/)
-        .map((paragraph) => `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>")}</p>`)
+        .split(/\n{2,}/)
+        .map((paragraph) => `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>`)
         .join("");
 
   return <div className="prose-news text-lg" dangerouslySetInnerHTML={{ __html: html }} />;
