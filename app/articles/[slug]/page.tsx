@@ -87,10 +87,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <p className="text-xs font-black uppercase tracking-[0.18em] text-red-700">
               {article.isBreaking ? "Breaking News" : CATEGORY_CONFIG[article.category].kicker}
             </p>
-            <h1 className="mt-3 text-4xl font-black leading-tight tracking-normal text-neutral-950 md:text-6xl">
+            <h1 className="mt-3 break-words text-3xl font-black leading-tight tracking-normal text-neutral-950 sm:text-4xl md:text-6xl">
               {article.title}
             </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-600 md:text-xl">
+            <p className="mt-4 max-w-3xl text-base leading-7 text-neutral-600 sm:mt-5 sm:text-lg sm:leading-8 md:text-xl">
               {article.summary}
             </p>
 
@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </div>
 
         <div className="mx-auto max-w-7xl px-4">
-          <div className="relative aspect-[16/8] max-h-[620px] min-h-72 w-full overflow-hidden bg-neutral-200">
+          <div className="relative aspect-[4/3] max-h-[620px] min-h-0 w-full overflow-hidden bg-neutral-200 sm:aspect-[16/8] sm:min-h-72">
             <Image
             src={getArticleImage(article)}
             alt={article.title}
@@ -131,7 +131,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
         </div>
 
-        <div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 lg:grid-cols-[1fr_280px]">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:gap-10 sm:py-10 lg:grid-cols-[1fr_280px]">
           <div className="prose-news text-lg">
             {article.content.split(/\n{2,}/).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
