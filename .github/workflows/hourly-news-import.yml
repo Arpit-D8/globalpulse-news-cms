@@ -1,0 +1,33 @@
+name: Hourly News Import
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hourly-news-import
+  cancel-in-progress: false
+
+jobs:
+  import-news:
+    name: Import news references as drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call secured production import endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::GitHub Actions secret CRON_SECRET is not configured."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --max-time 120 \
+            --request GET \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "https://globalpulse-news-cms.vercel.app/api/news/import"
