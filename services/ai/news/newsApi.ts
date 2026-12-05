@@ -31,13 +31,10 @@ export class NewsAPIProvider implements NewsProvider {
 
       title: article.title ?? "",
 
-      description: article.description ?? "",
-
-      content: article.content ?? "",
+      // Store only reference metadata; do not ingest publisher text.
+      description: "",
 
       url: article.url,
-
-      image: article.urlToImage,
 
       source: article.source?.name ?? "NewsAPI",
 
