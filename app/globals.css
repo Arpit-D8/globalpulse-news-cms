@@ -12,6 +12,13 @@
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
+html,
+body {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -20,6 +27,7 @@ body {
 
 img {
   display: block;
+  max-width: 100%;
 }
 
 button,
@@ -40,10 +48,17 @@ select {
 
 .ticker-track {
   animation: ticker 28s linear infinite;
+  will-change: transform;
 }
 
 .ticker-mask:hover .ticker-track {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
 }
 
 .cms-label {
@@ -71,7 +86,19 @@ select {
 }
 
 .prose-news p {
-  margin-bottom: 1.35rem;
-  line-height: 1.9;
+  margin-bottom: 1.1rem;
+  line-height: 1.8;
   color: #262626;
+}
+
+@media (max-width: 639px) {
+  .prose-news {
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .prose-news p {
+    margin-bottom: 1rem;
+  }
 }
