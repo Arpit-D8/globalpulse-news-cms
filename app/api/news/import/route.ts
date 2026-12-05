@@ -55,14 +55,22 @@ export async function POST(request: Request) {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
-        const slug = await generateArticleSlug(baseSlug);
 
-        // --- Duplicate check by slug ---
-        const existing = await Article.findOne({ slug });
+        // --- Duplicate check before generating a unique slug ---
+        // A unique-slug helper would otherwise turn a repeated import into
+        // a new "-1", "-2", etc. slug and bypass duplicate detection.
+        const existing = await Article.findOne({
+          $or: [
+            { canonicalUrl: article.url },
+            { slug: baseSlug },
+          ],
+        });
         if (existing) {
           skipped++;
           continue;
         }
+
+        const slug = await generateArticleSlug(baseSlug);
 
         // --- Category resolution ---
         let categoryId: string | null = null;
@@ -298,6 +306,9 @@ export async function POST(request: Request) {
           status: "draft",
           publishedAt: article.publishedAt,
           tags: tagIds,
+          // Preserve the publisher's original article URL for attribution
+          // and canonical reference; imported content remains a draft.
+          canonicalUrl: article.url,
         });
 
         imported++;
