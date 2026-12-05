@@ -16,12 +16,65 @@ import { notFound } from "next/navigation";
 
 export const runtime = "nodejs";
 
-/**
- * Route parameters for the article detail page.
- */
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
 };
+
+/**
+ * Keep article markup intentionally limited to formatting elements.
+ * All attributes are removed except a small, validated set on links/images.
+ * This prevents stored article content from injecting scripts or event handlers.
+ */
+function sanitizeArticleHtml(input: string): string {
+  const withoutDangerousBlocks = input
+    .replace(/<!--[\\s\\S]*?-->/g, "")
+    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|form|svg|math|template)\\b[^>]*\\/?\\s*>/gi, "");
+
+  const allowedTags = new Set([
+    "p", "br", "h1", "h2", "h3", "h4", "blockquote", "ul", "ol", "li",
+    "strong", "b", "em", "i", "u", "s", "del", "a", "img", "hr",
+    "pre", "code", "figure", "figcaption",
+  ]);
+
+  return withoutDangerousBlocks.replace(
+    /<\\/?([a-z][a-z0-9-]*)\\b([^>]*)>/gi,
+    (match, rawTag: string, rawAttributes: string) => {
+      const tag = rawTag.toLowerCase();
+      if (!allowedTags.has(tag)) return "";
+      const closing = /^<\\//.test(match);
+      if (closing) return ["br", "hr", "img"].includes(tag) ? "" : `</${tag}>`;
+      if (["br", "hr"].includes(tag)) return `<${tag}>`;
+
+      if (tag === "a") {
+        const href = rawAttributes.match(/\\bhref\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
+        const safeHref = /^(https?:|mailto:|\\/)/i.test(href) ? href.replace(/["<>]/g, "") : "";
+        return safeHref ? `<a href="${safeHref}" rel="nofollow noopener noreferrer">` : "<a>";
+      }
+
+      if (tag === "img") {
+        const src = rawAttributes.match(/\\bsrc\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
+        const alt = rawAttributes.match(/\\balt\\s*=\\s*["']([^"']*)["']/i)?.[1] ?? "";
+        if (!/^(https?:|\\/)/i.test(src)) return "";
+        return `<img src="${src.replace(/["<>]/g, "")}" alt="${alt.replace(/["<>]/g, "")}">`;
+      }
+
+      return `<${tag}>`;
+    },
+  );
+}
+
+function ArticleBody({ content }: { content: string }) {
+  const looksLikeHtml = /<\\/?[a-z][^>]*>/i.test(content);
+  const html = looksLikeHtml
+    ? sanitizeArticleHtml(content)
+    : content
+        .split(/\\n{2,}/)
+        .map((paragraph) => `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>")}</p>`)
+        .join("");
+
+  return <div className="prose-news text-lg" dangerouslySetInnerHTML={{ __html: html }} />;
+}
 
 export async function generateMetadata({
   params,
@@ -121,22 +174,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <div className="mx-auto max-w-7xl px-4">
           <div className="relative aspect-[4/3] max-h-[620px] min-h-0 w-full overflow-hidden bg-neutral-200 sm:aspect-[16/8] sm:min-h-72">
             <Image
-            src={getArticleImage(article)}
-            alt={article.title}
-            fill
-            priority
-            sizes="100vw"
-            className="max-h-[620px] w-full object-cover"
-          />
+              src={getArticleImage(article)}
+              alt={article.title}
+              fill
+              priority
+              sizes="100vw"
+              className="max-h-[620px] w-full object-cover"
+            />
           </div>
         </div>
 
         <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:gap-10 sm:py-10 lg:grid-cols-[1fr_280px]">
-          <div className="prose-news text-lg">
-            {article.content.split(/\n{2,}/).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+          <ArticleBody content={article.content} />
 
           <aside className="border-t-4 border-red-700 pt-4">
             <p className="text-sm font-black uppercase tracking-[0.18em] text-neutral-950">
