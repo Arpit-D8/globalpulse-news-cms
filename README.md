@@ -61,3 +61,4 @@
 ## Acknowledgments
 
 Built with ❤️ for regional journalism.
+Deployment configuration updated.
