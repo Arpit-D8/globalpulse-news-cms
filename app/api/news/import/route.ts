@@ -96,7 +96,8 @@ export async function POST(request: Request) {
           category: category._id,
           status: "draft",
           publishedAt: item.publishedAt,
-          canonicalUrl: sourceUrl.toString(),
+          // Keep the publisher link as attribution, not as this site's SEO canonical.
+          sourceUrl: sourceUrl.toString(),
           sourceName: String(item.source || "Original publisher").trim().slice(0, 200),
           sourceAuthor: item.author ? String(item.author).trim().slice(0, 200) : undefined,
         });
