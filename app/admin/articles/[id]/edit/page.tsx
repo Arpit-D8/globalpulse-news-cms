@@ -44,6 +44,9 @@ type ArticleApi = {
   seoTitle: string;
   seoDescription: string;
   canonicalUrl: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  sourceAuthor?: string;
   isFeatured: boolean;
   status: ArticleFormValues["status"];
 };
