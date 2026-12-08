@@ -44,9 +44,6 @@ type ArticleApi = {
   seoTitle: string;
   seoDescription: string;
   canonicalUrl: string;
-  sourceUrl?: string;
-  sourceName?: string;
-  sourceAuthor?: string;
   isFeatured: boolean;
   status: ArticleFormValues["status"];
 };
@@ -107,6 +104,7 @@ export default function EditArticlePage() {
   });
   const [saving, setSaving] = useState(false);
   const [featuredImageUrl, setFeaturedImageUrl] = useState<string | undefined>(undefined);
+  const [sourceInfo, setSourceInfo] = useState<{ url: string; name: string; author: string } | null>(null);
 
   // Tracks whether the user has manually edited the slug field.
   const slugManuallyEdited = useRef(false);
@@ -157,12 +155,10 @@ export default function EditArticlePage() {
           seoTitle: article.seoTitle ?? "",
           seoDescription: article.seoDescription ?? "",
           canonicalUrl: article.canonicalUrl ?? "",
-          sourceUrl: article.sourceUrl ?? "",
-          sourceName: article.sourceName ?? "",
-          sourceAuthor: article.sourceAuthor ?? "",
           isFeatured: Boolean(article.isFeatured),
           status: article.status ?? "draft",
         });
+        setSourceInfo(article.sourceUrl ? { url: article.sourceUrl, name: article.sourceName ?? "", author: article.sourceAuthor ?? "" } : null);
         setAuthors(authorsData.data.authors.map(a => ({ _id: a._id, name: a.name })));
         setCategories(categoriesData.data.categories.map(c => ({ _id: c._id, name: c.name })));
         setPageState({ status: "ready" });
@@ -362,12 +358,12 @@ export default function EditArticlePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-8">
-        {values.sourceUrl && (
+        {sourceInfo && (
           <aside className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-950">
             <h2 className="font-bold">Source attribution (reference only)</h2>
-            <p className="mt-2">Publisher: {values.sourceName || "Original publisher"}</p>
-            {values.sourceAuthor && <p className="mt-1">Original publisher author: {values.sourceAuthor}</p>}
-            <a className="mt-2 inline-block font-semibold text-blue-700 underline" href={values.sourceUrl} target="_blank" rel="noopener noreferrer">Open original report</a>
+            <p className="mt-2">Publisher: {sourceInfo.name || "Original publisher"}</p>
+            {sourceInfo.author && <p className="mt-1">Original publisher author: {sourceInfo.author}</p>}
+            <a className="mt-2 inline-block font-semibold text-blue-700 underline" href={sourceInfo.url} target="_blank" rel="noopener noreferrer">Open original report</a>
             <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Add your own verified reporting, select the Vidarbha Print byline, and use an image you own or are licensed to use. Keep this article as a draft until editorial review is complete.</p>
           </aside>
         )}
