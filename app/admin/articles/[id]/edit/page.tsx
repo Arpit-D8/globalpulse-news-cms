@@ -154,11 +154,12 @@ export default function EditArticlePage() {
           tags: article.tags.map((t) => t._id),
           seoTitle: article.seoTitle ?? "",
           seoDescription: article.seoDescription ?? "",
-          canonicalUrl: article.canonicalUrl ?? "",
+          canonicalUrl: article.sourceName ? "" : (article.canonicalUrl ?? ""),
           isFeatured: Boolean(article.isFeatured),
           status: article.status ?? "draft",
         });
-        setSourceInfo(article.sourceUrl ? { url: article.sourceUrl, name: article.sourceName ?? "", author: article.sourceAuthor ?? "" } : null);
+        const importedSourceUrl = article.sourceUrl || (article.sourceName ? article.canonicalUrl : "");
+        setSourceInfo(importedSourceUrl ? { url: importedSourceUrl, name: article.sourceName ?? "", author: article.sourceAuthor ?? "" } : null);
         setAuthors(authorsData.data.authors.map(a => ({ _id: a._id, name: a.name })));
         setCategories(categoriesData.data.categories.map(c => ({ _id: c._id, name: c.name })));
         setPageState({ status: "ready" });
