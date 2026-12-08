@@ -44,6 +44,9 @@ type ArticleApi = {
   seoTitle: string;
   seoDescription: string;
   canonicalUrl: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  sourceAuthor?: string;
   isFeatured: boolean;
   status: ArticleFormValues["status"];
 };
@@ -154,6 +157,9 @@ export default function EditArticlePage() {
           seoTitle: article.seoTitle ?? "",
           seoDescription: article.seoDescription ?? "",
           canonicalUrl: article.canonicalUrl ?? "",
+          sourceUrl: article.sourceUrl ?? "",
+          sourceName: article.sourceName ?? "",
+          sourceAuthor: article.sourceAuthor ?? "",
           isFeatured: Boolean(article.isFeatured),
           status: article.status ?? "draft",
         });
@@ -356,6 +362,15 @@ export default function EditArticlePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-8">
+        {values.sourceUrl && (
+          <aside className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-950">
+            <h2 className="font-bold">Source attribution (reference only)</h2>
+            <p className="mt-2">Publisher: {values.sourceName || "Original publisher"}</p>
+            {values.sourceAuthor && <p className="mt-1">Original publisher author: {values.sourceAuthor}</p>}
+            <a className="mt-2 inline-block font-semibold text-blue-700 underline" href={values.sourceUrl} target="_blank" rel="noopener noreferrer">Open original report</a>
+            <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Add your own verified reporting, select the Vidarbha Print byline, and use an image you own or are licensed to use. Keep this article as a draft until editorial review is complete.</p>
+          </aside>
+        )}
         <ArticleForm
           values={values}
           authors={authors}
