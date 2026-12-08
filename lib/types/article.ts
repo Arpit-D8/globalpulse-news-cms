@@ -36,6 +36,9 @@ export type Article = {
   seoTitle: string;
   seoDescription: string;
   canonicalUrl: string;
+  sourceUrl: string;
+  sourceName: string;
+  sourceAuthor: string;
   publishedAt: string;
   viewCount: number;
   readingTime: number;
