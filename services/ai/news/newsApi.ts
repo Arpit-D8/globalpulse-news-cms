@@ -36,6 +36,14 @@ export class NewsAPIProvider implements NewsProvider {
 
       url: article.url,
 
+      // Publisher images are displayed as editorial references only. They
+      // are not attached to imported articles or republished automatically.
+      image:
+        typeof article.urlToImage === "string" &&
+        article.urlToImage.startsWith("https://")
+          ? article.urlToImage
+          : undefined,
+
       source: article.source?.name ?? "NewsAPI",
 
       author: article.author ?? "",
