@@ -11,6 +11,7 @@ type NewsArticle = {
   category?: string;
   url: string;
   publishedAt?: string;
+  image?: string;
 };
 
 export default function NewsFetcherPage() {
@@ -128,8 +129,7 @@ export default function NewsFetcherPage() {
       </h1>
 
       <p style={{ color: "#666", marginTop: "8px" }}>
-        Fetch the latest news and review articles before importing them
-        into the database.
+        Fetch news and review image references. Images shown here belong to their publishers; do not reuse them unless licensed or authorized.
       </p>
 
       {/* Action buttons */}
@@ -282,6 +282,20 @@ export default function NewsFetcherPage() {
                 background: "white",
               }}
             >
+              {article.image ? (
+                <img
+                  src={article.image}
+                  alt={article.title ? `Editorial reference for: ${article.title}` : "News image reference"}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  style={{ display: "block", width: "100%", height: "190px", objectFit: "cover", background: "#f3f4f6" }}
+                  onError={(event) => { event.currentTarget.style.display = "none"; }}
+                />
+              ) : (
+                <div aria-label="No source image available" style={{ height: "110px", display: "grid", placeItems: "center", background: "#f3f4f6", color: "#6b7280", fontSize: "13px" }}>
+                  No source image available
+                </div>
+              )}
               <div style={{ padding: "16px" }}>
                 <p
                   style={{
