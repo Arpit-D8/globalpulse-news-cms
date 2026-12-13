@@ -20,8 +20,8 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  await requireAdmin();
   return handleService(async () => {
+    await requireAdmin();
     const { id } = await params;
     const article = await getArticleById(id);
     return successResponse(article);
