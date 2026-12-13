@@ -149,7 +149,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-neutral-200 py-4 text-sm font-semibold text-neutral-600">
               <span>By {article.author}</span>
-              {article.sourceUrl && /^https?:\\/\\//i.test(article.sourceUrl) && (
+              {article.sourceUrl && /^https?:\/\//i.test(article.sourceUrl) && (
                 <a
                   href={article.sourceUrl}
                   target="_blank"
