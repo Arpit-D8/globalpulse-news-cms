@@ -63,9 +63,18 @@ export async function POST(request: Request) {
         }
 
         const baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const normalizedSourceUrl = sourceUrl.toString();
         const existing = await Article.findOne({
-          $or: [{ canonicalUrl: sourceUrl.toString() }, { slug: baseSlug }],
-        }).select("_id").lean();
+          $or: [
+            { sourceUrl: normalizedSourceUrl },
+            { canonicalUrl: normalizedSourceUrl },
+            { slug: baseSlug },
+            { title },
+          ],
+        })
+          .collation({ locale: "en", strength: 2 })
+          .select("_id")
+          .lean();
 
         if (existing) {
           skipped++;
@@ -97,7 +106,7 @@ export async function POST(request: Request) {
           status: "draft",
           publishedAt: item.publishedAt,
           // Keep the publisher link as attribution, not as this site's SEO canonical.
-          sourceUrl: sourceUrl.toString(),
+          sourceUrl: normalizedSourceUrl,
           sourceName: String(item.source || "Original publisher").trim().slice(0, 200),
           sourceAuthor: item.author ? String(item.author).trim().slice(0, 200) : undefined,
         });
