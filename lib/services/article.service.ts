@@ -58,6 +58,8 @@ type PublicArticle = {
   isBreaking: boolean;
   isFeatured: boolean;
   status: ArticleType["status"];
+  sourceUrl: string;
+  sourceName: string;
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -203,6 +205,8 @@ function toPublicArticle(doc: ArticleDocument): PublicArticle {
     isBreaking: Boolean(doc.isBreaking),
     isFeatured: Boolean(doc.isFeatured),
     status: (doc.status ?? "draft") as ArticleType["status"],
+    sourceUrl: doc.sourceUrl ?? "",
+    sourceName: doc.sourceName ?? "",
     publishedAt: doc.publishedAt?.toISOString() ?? "",
     createdAt: doc.createdAt?.toISOString() ?? new Date().toISOString(),
     updatedAt: doc.updatedAt?.toISOString() ?? new Date().toISOString(),
