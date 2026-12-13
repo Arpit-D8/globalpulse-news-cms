@@ -46,7 +46,6 @@ jobs:
           NEXTAUTH_SECRET: ci-only-not-a-real-session-secret
           ADMIN_EMAIL: ci-admin@example.invalid
           ADMIN_PASSWORD: ci-only-not-a-real-password
-          AUTH_URL: https://preview-placeholder.invalid
           CLOUDINARY_CLOUD_NAME: ci-placeholder
           CLOUDINARY_API_KEY: ci-placeholder
           CLOUDINARY_API_SECRET: ci-placeholder
@@ -109,6 +108,7 @@ jobs:
           NEXTAUTH_SECRET: ci-only-not-a-real-session-secret
           ADMIN_EMAIL: ci-admin@example.invalid
           ADMIN_PASSWORD: ci-only-not-a-real-password
+          AUTH_URL: https://preview-placeholder.invalid
           CLOUDINARY_CLOUD_NAME: ci-placeholder
           CLOUDINARY_API_KEY: ci-placeholder
           CLOUDINARY_API_SECRET: ci-placeholder
