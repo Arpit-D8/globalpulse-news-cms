@@ -103,6 +103,14 @@ jobs:
 
       - name: Build Vercel preview
         run: npx vercel@latest build --token="$VERCEL_TOKEN"
+        env:
+          # Build-only placeholders. Real values remain in Vercel at runtime.
+          NEXTAUTH_SECRET: ci-only-not-a-real-session-secret
+          ADMIN_EMAIL: ci-admin@example.invalid
+          ADMIN_PASSWORD: ci-only-not-a-real-password
+          CLOUDINARY_CLOUD_NAME: ci-placeholder
+          CLOUDINARY_API_KEY: ci-placeholder
+          CLOUDINARY_API_SECRET: ci-placeholder
 
       - name: Deploy preview output
         run: npx vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN"
