@@ -68,8 +68,11 @@ export async function POST(request: NextRequest) {
     return rateLimitResult;
   }
 
-  await requireAdmin();
   return handleService(async () => {
+    // Keep authorization inside handleService so 401/403 errors are
+    // translated into the API's standard JSON error response.
+    await requireAdmin();
+
     const body = await request.json();
     const data = validate(articleCreateSchema, body);
 
