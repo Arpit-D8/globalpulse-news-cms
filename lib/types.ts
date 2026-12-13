@@ -32,6 +32,8 @@ export type Article = {
   isBreaking: boolean;
   isFeatured: boolean;
   status: ArticleStatus;
+  sourceUrl: string;
+  sourceName: string;
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
