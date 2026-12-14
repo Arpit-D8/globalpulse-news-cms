@@ -137,7 +137,7 @@ export async function POST(request: Request) {
 
         imported++;
       } catch (error) {
-        console.error(`[news-import] Failed to import reference "${item.title}":`, error);
+        console.error(`[news-import] Failed to import reference "${String(rawItem?.title || "untitled")}":`, error);
         failed++;
       }
     }
