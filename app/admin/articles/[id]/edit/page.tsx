@@ -368,7 +368,19 @@ export default function EditArticlePage() {
             <p className="mt-2">Publisher: {sourceInfo.name || "Original publisher"}</p>
             {sourceInfo.author && <p className="mt-1">Original publisher author: {sourceInfo.author}</p>}
             <a className="mt-2 inline-block font-semibold text-blue-700 underline" href={sourceInfo.url} target="_blank" rel="noopener noreferrer">Open original report</a>
-            <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Add your own verified reporting, select the Vidarbha Print byline, and use an image you own or are licensed to use. Keep this article as a draft until editorial review is complete.</p>
+            <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Do not copy the publisher's article text or reuse its image without permission. Complete the editorial steps below before publishing.</p>
+            <div className="mt-4 rounded-lg border border-blue-200 bg-white/80 p-4">
+              <h3 className="font-bold text-blue-950">Editorial review checklist</h3>
+              <ol className="mt-2 list-decimal space-y-2 pl-5 text-blue-950">
+                <li>Read the original report and independently verify important facts with reliable sources.</li>
+                <li>Write an original headline, summary, and article body. Replace the imported checklist text completely.</li>
+                <li>Select the responsible Vidarbha Print author and confirm the article category.</li>
+                <li>Add a featured image that Vidarbha Print owns or is licensed/authorized to use.</li>
+                <li>Keep the publisher attribution and original-source link for readers.</li>
+                <li>Proofread names, dates, figures, spelling, and legal/editorial risks before publication.</li>
+              </ol>
+              <p className="mt-3 text-xs font-semibold text-blue-800">Publishing is blocked until the original summary and article body are written and a permitted featured image is added. The author and category are also required.</p>
+            </div>
           </aside>
         )}
         <ArticleForm

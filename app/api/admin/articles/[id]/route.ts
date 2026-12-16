@@ -135,6 +135,33 @@ export async function PATCH(
         if (missingFields.length > 0) {
           throw new ValidationError(`Cannot publish: missing required fields — ${missingFields.join(", ")}`);
         }
+
+        // Imported reference records must be converted into original, edited
+        // reporting before they can be published. This server-side guard also
+        // covers the quick-publish action in the article list.
+        if (current.sourceUrl) {
+          const editorialIssues: string[] = [];
+          if (!current.featuredImage) editorialIssues.push("a licensed or owned featured image");
+          if (
+            !current.summary?.trim() ||
+            current.summary.toLowerCase().includes("reference imported")
+          ) {
+            editorialIssues.push("an original summary");
+          }
+          if (
+            !current.content?.trim() ||
+            current.content.includes("EDITOR CHECKLIST") ||
+            current.content.trim().length < 200
+          ) {
+            editorialIssues.push("original article content (at least 200 characters)");
+          }
+
+          if (editorialIssues.length > 0) {
+            throw new ValidationError(
+              `Imported reference draft is not ready to publish. Add ${editorialIssues.join(", ")} after editorial verification.`
+            );
+          }
+        }
       }
 
       // Auto-set publishedAt when transitioning to published.
