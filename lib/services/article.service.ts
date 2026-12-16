@@ -60,6 +60,7 @@ type PublicArticle = {
   status: ArticleType["status"];
   sourceUrl: string;
   sourceName: string;
+  sourceAuthor: string;
   publishedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -207,6 +208,7 @@ function toPublicArticle(doc: ArticleDocument): PublicArticle {
     status: (doc.status ?? "draft") as ArticleType["status"],
     sourceUrl: doc.sourceUrl ?? "",
     sourceName: doc.sourceName ?? "",
+    sourceAuthor: doc.sourceAuthor ?? "",
     publishedAt: doc.publishedAt?.toISOString() ?? "",
     createdAt: doc.createdAt?.toISOString() ?? new Date().toISOString(),
     updatedAt: doc.updatedAt?.toISOString() ?? new Date().toISOString(),
