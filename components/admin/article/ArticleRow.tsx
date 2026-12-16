@@ -205,6 +205,15 @@ export const ArticleRow = memo(function ArticleRow({
           {summary}
         </p>
         <p className="mt-1 font-mono text-[10px] text-neutral-400">{slug}</p>
+        {article.sourceName && (
+          <p className="mt-1 text-xs text-neutral-500">
+            Publisher: {article.sourceUrl ? (
+              <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">
+                {article.sourceName}
+              </a>
+            ) : article.sourceName}
+          </p>
+        )}
       </td>
 
       {/* Category */}
@@ -223,7 +232,7 @@ export const ArticleRow = memo(function ArticleRow({
               typeof author === "object" && author !== null
                 ? (author as ArticleAuthor)
                 : null;
-            const authorName = authorObj?.name ?? "Unknown";
+            const authorName = authorObj?.name ?? article.sourceAuthor ?? "Not assigned";
             const authorPhotoUrl = authorObj?.photoUrl;
             const initial = authorName.charAt(0).toUpperCase();
 
@@ -245,6 +254,7 @@ export const ArticleRow = memo(function ArticleRow({
                 )}
                 <span className="text-sm font-semibold text-neutral-700">
                   {authorName}
+                  {!authorObj && article.sourceAuthor ? <span className="block text-[10px] font-normal text-neutral-500">Publisher-reported author</span> : null}
                 </span>
               </>
             );

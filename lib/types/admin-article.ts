@@ -53,6 +53,9 @@ export type AdminArticle = {
   slug: string;
   summary: string;
   featuredImage?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  sourceAuthor?: string;
   author: ArticleAuthor;
   category: ArticleCategory;
   status: "draft" | "published" | "archived";
