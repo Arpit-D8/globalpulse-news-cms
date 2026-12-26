@@ -87,6 +87,7 @@ export default function NewsFetcherPage() {
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify({ articles }),
       });
 
       const data = await res.json();
