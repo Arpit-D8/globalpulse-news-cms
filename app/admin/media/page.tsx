@@ -102,9 +102,7 @@ export default function AdminMediaPage() {
         return;
       }
 
-      // Optimistic UI: capture previous state inside the functional updater.
-      let previousMedia: AdminMedia[] = [];
-      // Note: setMedia is not exposed by the hook, so we use a direct fetch rollback approach.
+      // The list hook does not expose a local setter, so refresh after the request.
       setDeletingId(mediaItem._id);
 
       try {
@@ -133,7 +131,7 @@ export default function AdminMediaPage() {
         setDeletingId(null);
       }
     },
-    [refresh, setError, showToast]
+    [refresh, setDeletingId, setError, showToast]
   );
 
   // -- Loading state (only during initial load) --

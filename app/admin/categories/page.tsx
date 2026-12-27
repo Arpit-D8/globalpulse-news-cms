@@ -56,8 +56,6 @@ export default function CategoriesPage() {
     setSearch,
     loading,
     error,
-    deletingId,
-    setDeletingId,
     setError,
     refresh,
     setPage,
