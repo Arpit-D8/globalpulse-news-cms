@@ -17,14 +17,11 @@ export default function EditTagPage() {
   const router = useRouter();
   const id = params.id as string;
 
-  const [open, setOpen] = useState(true);
   const [tag, setTag] = useState<AdminTag | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchTag = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const data = await tagClient.getById(id);
       setTag(data);
@@ -40,9 +37,12 @@ export default function EditTagPage() {
   }, [fetchTag]);
 
   const handleUpdated = () => {
-    setOpen(false);
     router.push("/admin/tags");
     router.refresh();
+  };
+
+  const handleClose = () => {
+    router.push("/admin/tags");
   };
 
   // -- Loading state --
@@ -65,7 +65,7 @@ export default function EditTagPage() {
         <div className="mx-auto max-w-7xl p-8">
           <div className="rounded-xl bg-white p-10 text-center">
             <p className="text-lg font-semibold text-neutral-500">
-              Tag not found.
+              {error || "Tag not found."}
             </p>
             <Link
               href="/admin/tags"
@@ -120,7 +120,7 @@ export default function EditTagPage() {
         <div
           className="w-full max-w-2xl transform rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl transition-all"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) handleClose();
           }}
         >
           {/* Header */}
@@ -130,12 +130,12 @@ export default function EditTagPage() {
                 Edit Tag
               </h2>
               <p className="mt-1 text-sm font-medium text-neutral-500">
-                Update the "{tag.name}" tag.
+                Update the &quot;{tag.name}&quot; tag.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={handleClose}
               className="rounded-lg p-2 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
               aria-label="Close modal"
             >
