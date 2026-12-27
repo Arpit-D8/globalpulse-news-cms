@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Article from "@/models/Article";
 import { requireAdmin } from "@/lib/auth-guard";
-import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   request: Request,
@@ -31,11 +30,11 @@ export async function GET(
       success: true,
       article,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : "Failed to retrieve article",
       },
       {
         status: 500,
@@ -65,11 +64,11 @@ export async function PUT(
       success: true,
       article,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : "Failed to update article",
       },
       {
         status: 500,
@@ -95,11 +94,11 @@ export async function DELETE(
       success: true,
       message: "Article deleted",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: error instanceof Error ? error.message : "Failed to delete article",
       },
       {
         status: 500,
