@@ -368,7 +368,7 @@ export default function EditArticlePage() {
             <p className="mt-2">Publisher: {sourceInfo.name || "Original publisher"}</p>
             {sourceInfo.author && <p className="mt-1">Original publisher author: {sourceInfo.author}</p>}
             <a className="mt-2 inline-block font-semibold text-blue-700 underline" href={sourceInfo.url} target="_blank" rel="noopener noreferrer">Open original report</a>
-            <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Do not copy the publisher's article text or reuse its image without permission. Complete the editorial steps below before publishing.</p>
+            <p className="mt-3 text-blue-900">This is a reference record, not a republished article. Do not copy the publisher&apos;s article text or reuse its image without permission. Complete the editorial steps below before publishing.</p>
             <div className="mt-4 rounded-lg border border-blue-200 bg-white/80 p-4">
               <h3 className="font-bold text-blue-950">Editorial review checklist</h3>
               <ol className="mt-2 list-decimal space-y-2 pl-5 text-blue-950">
