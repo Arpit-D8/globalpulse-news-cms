@@ -8,6 +8,7 @@ import { getArticlesByTag, getPublishedArticles } from "@/lib/articles";
 import TagModel from "@/models/Tag";
 import { connectDB } from "@/lib/mongodb";
 import { allSettledWithFallback } from "@/lib/failure-isolation";
+import type { Article } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,10 @@ export default async function TagPage({ params }: TagPageProps) {
    * Tag articles and breaking news are fetched concurrently. If breaking
    * news fails, the ticker is silently skipped — the tag articles still render.
    */
-  const results = await allSettledWithFallback(
+  const results = await allSettledWithFallback<{
+    tagArticles: () => Promise<Article[]>;
+    breaking: () => Promise<Article[]>;
+  }>(
     {
       tagArticles: () => getArticlesByTag(slug, { limit: 40 }),
       breaking: () => getPublishedArticles({ limit: 8 }),
@@ -63,9 +67,9 @@ export default async function TagPage({ params }: TagPageProps) {
   );
 
   // Extract values from settled results (already unwrapped by allSettledWithFallback).
-  const articles = (results.tagArticles ?? []) as any[];
-  const breaking = (results.breaking ?? []) as any[];
-  const breakingArticles = breaking.filter((a: any) => a.isBreaking);
+  const articles = results.tagArticles;
+  const breaking = results.breaking;
+  const breakingArticles = breaking.filter((article) => article.isBreaking);
   const lead = articles[0];
   const rest = articles.slice(1);
 

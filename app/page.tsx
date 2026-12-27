@@ -10,10 +10,11 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { LatestStories } from "@/components/site/LatestStories";
 import { TopUpdates } from "@/components/site/TopUpdates";
-import { CATEGORY_CONFIG, CATEGORIES, FALLBACK_HERO_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { CATEGORIES, FALLBACK_HERO_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getHomepageArticles, getPublishedArticles } from "@/lib/articles";
 import { allSettledWithFallback } from "@/lib/failure-isolation";
 import type { ArticlesByCategory } from "@/components/site/CategorySections";
+import type { Article, Category } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -89,7 +90,12 @@ const homepageJsonLd = {
  * If one fails, the others still render — the page degrades gracefully.
  */
 async function getHomepageData() {
-  const results = await allSettledWithFallback(
+  const results = await allSettledWithFallback<{
+    hero: () => Promise<Article | null>;
+    latest: () => Promise<Article[]>;
+    breaking: () => Promise<Article[]>;
+    byCategory: () => Promise<ArticlesByCategory>;
+  }>(
     {
       hero: () =>
         getPublishedArticles({ limit: 1 }).then(
@@ -112,17 +118,17 @@ async function getHomepageData() {
             ...sections,
             [category]: [],
           }),
-          {} as Record<string, any[]>
+          {} as Record<Category, Article[]>
         ),
       },
     }
   );
 
   // Extract values from settled results (already unwrapped by allSettledWithFallback).
-  const hero = (results.hero ?? null) as any;
-  const latest = (results.latest ?? []) as any[];
-  const breaking = (results.breaking ?? []) as any[];
-  const byCategory = (results.byCategory ?? {}) as Record<string, any[]>;
+  const hero = results.hero;
+  const latest = results.latest;
+  const breaking = results.breaking;
+  const byCategory = results.byCategory;
 
   // Fallback: if hero failed, use first latest article
   const effectiveHero = hero ?? (latest.length > 0 ? latest[0] : null);

@@ -27,12 +27,12 @@ export async function allSettledWithFallback<
   T extends Record<string, () => Promise<unknown>>,
 >(
   operations: T,
-  options?: {
-    fallback?: {
+  options: {
+    fallback: {
       [K in keyof T]: Awaited<ReturnType<T[K]>>;
     };
   },
-): Promise<Record<keyof T, unknown>> {
+): Promise<{ [K in keyof T]: Awaited<ReturnType<T[K]>> }> {
   const entries = Object.entries(operations) as [
     keyof T,
     () => Promise<unknown>,
@@ -45,14 +45,12 @@ export async function allSettledWithFallback<
 
     if (outcome?.status === "fulfilled") {
       result[key] = outcome.value;
-    } else if (options?.fallback && key in options.fallback) {
-      result[key] = options.fallback[key];
     } else {
-      result[key] = outcome;
+      result[key] = options.fallback[key];
     }
   });
 
-  return result;
+  return result as { [K in keyof T]: Awaited<ReturnType<T[K]>> };
 }
 
 export async function allSettledSilent<
