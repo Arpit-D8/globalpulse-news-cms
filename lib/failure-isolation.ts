@@ -38,7 +38,7 @@ export async function allSettledWithFallback<
     () => Promise<unknown>,
   ][];
   const settled = await Promise.allSettled(entries.map(([, fn]) => fn()));
-  const result: Record<keyof T, unknown> = {};
+  const result = {} as Record<keyof T, unknown>;
 
   entries.forEach(([key], index) => {
     const outcome = settled[index];
