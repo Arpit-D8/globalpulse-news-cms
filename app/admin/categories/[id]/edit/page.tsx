@@ -22,8 +22,6 @@ export default function EditCategoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchCategory = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const data = await categoryClient.getById(id);
       setCategory(data);
