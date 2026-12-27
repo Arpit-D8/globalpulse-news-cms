@@ -120,10 +120,10 @@ async function getHomepageData() {
   );
 
   // Extract values from settled results (already unwrapped by allSettledWithFallback).
-  const hero = results.hero ?? null;
-  const latest = results.latest ?? [];
-  const breaking = results.breaking ?? [];
-  const byCategory = results.byCategory ?? {};
+  const hero = results.hero;
+  const latest = results.latest;
+  const breaking = results.breaking;
+  const byCategory = results.byCategory;
 
   // Fallback: if hero failed, use first latest article
   const effectiveHero = hero ?? (latest.length > 0 ? latest[0] : null);
