@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -14,11 +13,18 @@ type NewsArticle = {
   image?: string;
 };
 
+type ImportResult = {
+  imported?: number;
+  skipped?: number;
+  failed?: number;
+  total?: number;
+};
+
 export default function NewsFetcherPage() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -100,7 +106,7 @@ export default function NewsFetcherPage() {
         );
       }
 
-      setResult(data.data ?? data);
+      setResult((data.data ?? data) as ImportResult);
 
       setSuccess("News import completed successfully.");
     } catch (err) {
@@ -323,7 +329,7 @@ export default function NewsFetcherPage() {
                 </h3>
 
                 <p style={{ color: "#555", fontSize: "14px", lineHeight: "1.5" }}>
-                  Reference only. Open the publisher's original report and write an independently verified article.
+                  Reference only. Open the publisher&apos;s original report and write an independently verified article.
                 </p>
 
                 {article.publishedAt && (
