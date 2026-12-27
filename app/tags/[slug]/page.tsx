@@ -8,7 +8,6 @@ import { getArticlesByTag, getPublishedArticles } from "@/lib/articles";
 import TagModel from "@/models/Tag";
 import { connectDB } from "@/lib/mongodb";
 import { allSettledWithFallback } from "@/lib/failure-isolation";
-import type { Article } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -64,9 +63,9 @@ export default async function TagPage({ params }: TagPageProps) {
   );
 
   // Extract values from settled results (already unwrapped by allSettledWithFallback).
-  const articles = results.tagArticles ?? [];
-  const breaking = results.breaking ?? [];
-  const breakingArticles = breaking.filter((article: Article) => article.isBreaking);
+  const articles = results.tagArticles;
+  const breaking = results.breaking;
+  const breakingArticles = breaking.filter((article) => article.isBreaking);
   const lead = articles[0];
   const rest = articles.slice(1);
 
