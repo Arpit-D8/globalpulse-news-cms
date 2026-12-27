@@ -90,7 +90,12 @@ const homepageJsonLd = {
  * If one fails, the others still render — the page degrades gracefully.
  */
 async function getHomepageData() {
-  const results = await allSettledWithFallback(
+  const results = await allSettledWithFallback<{
+    hero: () => Promise<Article | null>;
+    latest: () => Promise<Article[]>;
+    breaking: () => Promise<Article[]>;
+    byCategory: () => Promise<ArticlesByCategory>;
+  }>(
     {
       hero: () =>
         getPublishedArticles({ limit: 1 }).then(
