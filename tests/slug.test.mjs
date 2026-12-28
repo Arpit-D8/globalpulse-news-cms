@@ -7,7 +7,7 @@ test("normalizes a title into a lowercase hyphenated slug", () => {
 });
 
 test("trims whitespace and removes quote characters", () => {
-  assert.equal(slugify('  "India's Growth"  '), "indias-growth");
+  assert.equal(slugify(`  "India's Growth"  `), "indias-growth");
 });
 
 test("collapses punctuation and repeated separators", () => {
