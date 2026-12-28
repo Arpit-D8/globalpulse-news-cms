@@ -69,13 +69,6 @@ const EditorToolbar = memo(function EditorToolbar({
   /**
    * Check whether a command is currently active in the editor.
    */
-  const isActive = useCallback(
-    (fn: (e: Editor) => boolean) => {
-      return editor ? fn(editor) : false;
-    },
-    [editor]
-  );
-
   // Button configuration — each entry defines the icon, aria-label,
   // activation check, and command handler.
   const buttons: {
@@ -110,36 +103,36 @@ const EditorToolbar = memo(function EditorToolbar({
       icon: "H1",
       ariaLabel: "Heading 1",
       active: (e) => e.isActive("heading", { level: 1 }),
-      disabled: (e) => !(e.can() as any).chain().focus().toggleHeading({ level: 1 }).run(),
-      command: (e) => (e.chain() as any).focus().toggleHeading({ level: 1 }).run(),
+      disabled: (e) => !e.can().chain().focus().toggleHeading({ level: 1 }).run(),
+      command: (e) => e.chain().focus().toggleHeading({ level: 1 }).run(),
     },
     {
       icon: "H2",
       ariaLabel: "Heading 2",
       active: (e) => e.isActive("heading", { level: 2 }),
-      disabled: (e) => !(e.can() as any).chain().focus().toggleHeading({ level: 2 }).run(),
-      command: (e) => (e.chain() as any).focus().toggleHeading({ level: 2 }).run(),
+      disabled: (e) => !e.can().chain().focus().toggleHeading({ level: 2 }).run(),
+      command: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
     },
     {
       icon: "•",
       ariaLabel: "Bullet list",
       active: (e) => e.isActive("bulletList"),
-      disabled: (e) => !(e.can() as any).chain().focus().toggleBulletList().run(),
-      command: (e) => (e.chain() as any).focus().toggleBulletList().run(),
+      disabled: (e) => !e.can().chain().focus().toggleBulletList().run(),
+      command: (e) => e.chain().focus().toggleBulletList().run(),
     },
     {
       icon: "1.",
       ariaLabel: "Ordered list",
       active: (e) => e.isActive("orderedList"),
-      disabled: (e) => !(e.can() as any).chain().focus().toggleOrderedList().run(),
-      command: (e) => (e.chain() as any).focus().toggleOrderedList().run(),
+      disabled: (e) => !e.can().chain().focus().toggleOrderedList().run(),
+      command: (e) => e.chain().focus().toggleOrderedList().run(),
     },
     {
       icon: "❝",
       ariaLabel: "Blockquote",
       active: (e) => e.isActive("blockquote"),
-      disabled: (e) => !(e.can() as any).chain().focus().toggleBlockquote().run(),
-      command: (e) => (e.chain() as any).focus().toggleBlockquote().run(),
+      disabled: (e) => !e.can().chain().focus().toggleBlockquote().run(),
+      command: (e) => e.chain().focus().toggleBlockquote().run(),
     },
     {
       icon: "↶",
@@ -234,7 +227,7 @@ export function ArticleEditor({
       Placeholder.configure({
         placeholder,
       }),
-    ] as any,
+    ],
     editable,
     content: value,
     onUpdate: ({ editor: currentEditor }) => {
