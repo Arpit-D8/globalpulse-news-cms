@@ -1,9 +1,8 @@
 // Create test data for public page tests (Tasks 10-12)
-const mongoose = require("mongoose");
-
 const MONGO_URI = "mongodb://localhost:27017/news-website";
 
 async function createTestData() {
+  const { default: mongoose } = await import("mongoose");
   await mongoose.connect(MONGO_URI);
   console.log("Connected to MongoDB");
   
