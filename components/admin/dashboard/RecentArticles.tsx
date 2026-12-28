@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -61,10 +62,13 @@ export function RecentArticles() {
             <Link href={`/admin/articles/${article._id}/edit`}>
               <div className="flex items-center gap-4 px-6 py-4 transition hover:bg-neutral-50">
                 {article.image ? (
-                  <img
+                  <Image
                     src={article.image}
                     alt=""
+                    width={48}
+                    height={48}
                     className="size-12 shrink-0 rounded-lg object-cover"
+                    unoptimized
                   />
                 ) : (
                   <div className="size-12 shrink-0 rounded-lg bg-neutral-100" />
