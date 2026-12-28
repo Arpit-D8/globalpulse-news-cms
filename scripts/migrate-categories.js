@@ -9,7 +9,8 @@
 
 "use strict";
 
-const { MongoClient, ObjectId } = require("mongodb");
+let MongoClient;
+let ObjectId;
 
 // ---------------------------------------------------------------------------
 // Database connection
@@ -207,6 +208,7 @@ async function verifyMigration(db) {
 // ---------------------------------------------------------------------------
 
 async function main() {
+  ({ MongoClient, ObjectId } = await import("mongodb"));
   console.log("=".repeat(60));
   console.log("🚀 Category Migration Script");
   console.log("=".repeat(60));
