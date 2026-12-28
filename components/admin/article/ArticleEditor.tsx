@@ -66,16 +66,6 @@ const EditorToolbar = memo(function EditorToolbar({
     [editor]
   );
 
-  /**
-   * Check whether a command is currently active in the editor.
-   */
-  const isActive = useCallback(
-    (fn: (e: Editor) => boolean) => {
-      return editor ? fn(editor) : false;
-    },
-    [editor]
-  );
-
   // Button configuration — each entry defines the icon, aria-label,
   // activation check, and command handler.
   const buttons: {
