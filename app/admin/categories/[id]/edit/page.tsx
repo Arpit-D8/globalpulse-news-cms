@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { CategoryModal } from "@/components/admin/categories/CategoryModal";
 import { categoryClient } from "@/lib/api/categoryClient";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import type { Category } from "@/lib/types/category";
 
 // ---------------------------------------------------------------------------
@@ -21,20 +21,32 @@ export default function EditCategoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCategory = useCallback(async () => {
-    try {
-      const data = await categoryClient.getById(id);
-      setCategory(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch category");
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
   useEffect(() => {
-    fetchCategory();
-  }, [fetchCategory]);
+    let cancelled = false;
+
+    const loadCategory = async () => {
+      try {
+        const data = await categoryClient.getById(id);
+        if (!cancelled) {
+          setCategory(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to fetch category");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadCategory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const handleUpdated = () => {
     setOpen(false);
