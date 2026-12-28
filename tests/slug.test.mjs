@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { slugify } from "../lib/utils/slug-core.js";
+import { slugify } from "../lib/utils/slug-core.mjs";
 
 test("normalizes a title into a lowercase hyphenated slug", () => {
   assert.equal(slugify("Breaking News: Markets Rally"), "breaking-news-markets-rally");
