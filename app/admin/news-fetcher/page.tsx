@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 type NewsArticle = {
@@ -290,10 +291,12 @@ export default function NewsFetcherPage() {
               }}
             >
               {article.image ? (
-                <img
+                <Image
                   src={article.image}
                   alt={article.title ? `Editorial reference for: ${article.title}` : "News image reference"}
-                  loading="lazy"
+                  width={1200}
+                  height={380}
+                  unoptimized
                   referrerPolicy="no-referrer"
                   style={{ display: "block", width: "100%", height: "190px", objectFit: "cover", background: "#f3f4f6" }}
                   onError={(event) => { event.currentTarget.style.display = "none"; }}
