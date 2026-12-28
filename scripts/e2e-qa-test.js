@@ -13,9 +13,12 @@
  * 8. Error handling
  */
 
-const http = require('http');
-const mongoose = require('mongoose');
-require('dotenv').config({ path: '.env.local' });
+import http from "node:http";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import { writeFile } from "node:fs/promises";
+
+dotenv.config({ path: ".env.local" });
 
 const adminEmail = process.env.ADMIN_EMAIL;
 const adminPassword = process.env.ADMIN_PASSWORD;
@@ -636,8 +639,7 @@ async function main() {
   console.log(`📈 Pass Rate: ${passRate}%`);
   
   // Save results
-  const fs = require('fs');
-  fs.writeFileSync('/tmp/qa-test-results.json', JSON.stringify(results, null, 2));
+  await writeFile('/tmp/qa-test-results.json', JSON.stringify(results, null, 2));
   
   if (results.failed > 0) {
     console.log('\n❌ TEST SUITE FAILED');
