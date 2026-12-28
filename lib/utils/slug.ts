@@ -1,3 +1,3 @@
-import { slugify } from "./slug-core.js";
+import { slugify } from "./slug-core.mjs";
 
 export { slugify };
