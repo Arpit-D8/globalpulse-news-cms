@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Category from "@/models/Category";
 import { connectDB } from "@/lib/mongodb";
 import { getCategoryFromSlug } from "@/lib/constants";
