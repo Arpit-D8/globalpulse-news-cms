@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/mongodb';
-import Category from '@/models/Category';
-import Tag from '@/models/Tag';
+import Category, { type CategoryDocument } from '@/models/Category';
+import Tag, { type TagDocument } from '@/models/Tag';
 import Author from '@/models/Author';
-import Article from '@/models/Article';
+import Article, { type ArticleDocument } from '@/models/Article';
 
 async function main() {
   await connectDB();
@@ -23,7 +23,7 @@ async function main() {
   console.log('\nEnsuring categories exist...');
   const catSlugs = ['india', 'world', 'politics', 'business', 'sports'];
   const catNames = ['India', 'World', 'Politics', 'Business', 'Sports'];
-  const createdCats: any[] = [];
+  const createdCats: CategoryDocument[] = [];
   for (let i = 0; i < catSlugs.length; i++) {
     let cat = await Category.findOne({ slug: catSlugs[i] });
     if (!cat) {
@@ -39,7 +39,7 @@ async function main() {
   console.log('\nEnsuring tags exist...');
   const tagSlugs = ['ai', 'markets', 'cricket'];
   const tagNames = ['AI', 'Markets', 'Cricket'];
-  const createdTags: any[] = [];
+  const createdTags: TagDocument[] = [];
   for (let i = 0; i < tagSlugs.length; i++) {
     let tag = await Tag.findOne({ slug: tagSlugs[i] });
     if (!tag) {
@@ -61,18 +61,18 @@ async function main() {
     console.log(`  Found author: ${author.name}`);
   }
 
-  const catIds: Record<string, any> = {};
-  createdCats.forEach((cat: any) => { catIds[cat.name] = cat._id; });
+  const catIds: Record<string, mongoose.Types.ObjectId> = {};
+  createdCats.forEach((cat) => { catIds[cat.name] = new mongoose.Types.ObjectId(cat._id); });
 
-  const tagIds: Record<string, any> = {};
-  createdTags.forEach((tag: any) => { tagIds[tag.name] = tag._id; });
+  const tagIds: Record<string, mongoose.Types.ObjectId> = {};
+  createdTags.forEach((tag) => { tagIds[tag.name] = new mongoose.Types.ObjectId(tag._id); });
 
-  const authorId = author._id;
+  const authorId = new mongoose.Types.ObjectId(author._id);
 
   // Always create test articles (check by slug to avoid duplicates)
   console.log('\nCreating test articles...');
   const existingSlugs = await Article.find({ slug: { $in: ['india-ai-policy-framework', 'stock-markets-record-highs', 'cricket-world-cup-india-benchmark'] } }).distinct('slug');
-  const newArticles: any[] = [];
+  const newArticles: Partial<ArticleDocument>[] = [];
 
   if (!existingSlugs.includes('india-ai-policy-framework')) {
     newArticles.push({
@@ -124,7 +124,7 @@ async function main() {
 
   if (newArticles.length > 0) {
     const createdArticles = await Article.insertMany(newArticles);
-    console.log(`Created ${createdArticles.length} test articles:`, createdArticles.map((a: any) => a.title).join(', '));
+    console.log(`Created ${createdArticles.length} test articles:`, createdArticles.map((article) => article.title).join(', '));
   } else {
     console.log('All test articles already exist, skipping creation.');
   }
