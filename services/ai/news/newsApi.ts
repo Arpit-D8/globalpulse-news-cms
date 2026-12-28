@@ -1,5 +1,19 @@
 import { NewsItem, NewsProvider } from "./types";
 
+type NewsApiArticle = {
+  title?: string | null;
+  url: string;
+  urlToImage?: string | null;
+  source?: { name?: string | null };
+  author?: string | null;
+  keywords?: string[];
+  publishedAt?: string;
+};
+
+type NewsApiResponse = {
+  articles: NewsApiArticle[];
+};
+
 export class NewsAPIProvider implements NewsProvider {
   name = "NewsAPI";
 
@@ -22,11 +36,11 @@ export class NewsAPIProvider implements NewsProvider {
       throw new Error("Failed to fetch news from NewsAPI");
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as NewsApiResponse;
     console.log("Status:", response.status);
 
 
-    return data.articles.map((article: any, index: number): NewsItem => ({
+    return data.articles.map((article, index): NewsItem => ({
       id: `${Date.now()}-${index}`,
 
       title: article.title ?? "",
