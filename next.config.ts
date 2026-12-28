@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    const headersList: any[] = [
+    const headersList = [
       {
         key: "X-Frame-Options",
         value: "DENY",
