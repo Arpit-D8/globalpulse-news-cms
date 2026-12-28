@@ -52,17 +52,6 @@ console.log(`  Populated tags: ${JSON.stringify(populatedArticle.tags)}`);
 console.log("\n=== TASK 9: DTO VERIFICATION TEST ===");
 
 // Simulate serializeArticle() logic
-function generateSlug(input) {
-  return input.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").replace(/-+$/, "");
-}
-
-function toIsoDate(value, fallback) {
-  const source = value ?? fallback ?? new Date();
-  const date = source instanceof Date ? source : new Date(source);
-  if (Number.isNaN(date.getTime())) return new Date().toISOString();
-  return date.toISOString();
-}
-
 function toObjectIdString(value) {
   if (value && typeof value.toString === "function") {
     return value.toString();
