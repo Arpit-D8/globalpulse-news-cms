@@ -5,10 +5,7 @@ const MONGO_URI = "mongodb://localhost:27017/news-website";
 
 // Load Mongoose models from the project
 const mongoose = require("mongoose");
-const path = require("path");
 
-// Set up path alias resolution
-const projectRoot = "/Users/arpitdambhare/Desktop/news-website";
 mongoose.set("strictQuery", false);
 
 async function runTests() {
