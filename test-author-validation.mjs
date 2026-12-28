@@ -43,7 +43,7 @@ const authorCreateSchema = z
     websiteUrl: z
       .string()
       .url("Website URL must be a valid URL")
-      .superRefine((val, ctx) => {
+      .superRefine((val) => {
         if (val === "") return;
       })
       .optional(),
