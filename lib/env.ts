@@ -18,7 +18,7 @@
 // Optional / feature-specific (validated at point of use, not at startup):
 //   - GEMINI_API_KEY  — AI content generation
 //   - NEWS_API_KEY    — external news import
-//   - NEXT_PUBLIC_SITE_URL — SEO metadata (defaults to http://localhost:3000)
+//   - NEXT_PUBLIC_SITE_URL — SEO metadata (defaults to the deployed Vercel URL)
 //
 // Import this module early (e.g. in proxy.ts or a top-level layout) to
 // ensure all required variables are present before any other module loads.
@@ -130,10 +130,10 @@ export function getNewsApiKey(): string | undefined {
 }
 
 /**
- * Returns NEXT_PUBLIC_SITE_URL if configured, defaults to http://localhost:3000.
+ * Returns NEXT_PUBLIC_SITE_URL if configured, otherwise the deployed Vercel URL.
  *
  * Public variable — used for SEO meta tags and sitemaps.
  */
 export function getSiteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "https://globalpulse-news-cms.vercel.app";
 }
