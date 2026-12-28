@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef, useCallback } from "react";
-import { FaUpload, FaXmark } from "react-icons/fa6";
+import { useCallback } from "react";
+import { FaUpload } from "react-icons/fa6";
 
 import { AdminModal } from "../shared/AdminModal";
 import { useMediaUpload } from "@/lib/hooks/useMediaUpload";
-import type { MediaDocument } from "@/models/Media";
 
 // ---------------------------------------------------------------------------
 // Types

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 
 import { useMediaEdit } from "@/lib/hooks/useMediaEdit";
 import type { AdminMedia } from "@/lib/types/admin-media";
@@ -49,16 +49,8 @@ export function MediaEditAltModal({
     },
   });
 
-  const [isModalOpen, setIsModalOpen] = useState(open);
-
-  // Sync with parent open state.
-  useState(() => {
-    setIsModalOpen(open);
-  });
-
   const handleModalClose = useCallback(() => {
     reset();
-    setIsModalOpen(false);
     onClose();
   }, [reset, onClose]);
 
