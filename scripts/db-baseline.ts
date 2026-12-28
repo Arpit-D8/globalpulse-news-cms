@@ -101,7 +101,7 @@ async function main() {
     if (sampleArticles.length > 0) {
       console.log("Sample articles with tags (first 5):");
       sampleArticles.forEach((article) => {
-        const tagIds = article.tags.map((id: any) => id.toString ? id.toString() : String(id));
+        const tagIds = article.tags.map((id: unknown) => String(id));
         console.log(`  - ${article.title.substring(0, 60)}...`);
         console.log(`    Status: ${article.status}, Tags: [${tagIds.join(", ")}]`);
       });
