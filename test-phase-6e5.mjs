@@ -23,10 +23,6 @@ const TEST_PREFIX = "6E5-TEST";
 const TEST_TAG_NAME_1 = `${TEST_PREFIX} Integration Test India`;
 const TEST_TAG_NAME_2 = `${TEST_PREFIX} Integration Inactive Test`;
 const TEST_ARTICLE_TITLE_1 = `${TEST_PREFIX} E2E Test Article 1`;
-const TEST_ARTICLE_TITLE_2 = `${TEST_PREFIX} E2E Test Article 2`;
-const TEST_ARTICLE_TITLE_3 = `${TEST_PREFIX} E2E Test Article 3`;
-const TEST_ARTICLE_TITLE_4 = `${TEST_PREFIX} E2E Test Article 4`;
-const TEST_ARTICLE_TITLE_5 = `${TEST_PREFIX} E2E Test Article 5`;
 
 let passed = 0;
 let failed = 0;
@@ -235,7 +231,7 @@ console.log("=".repeat(60));
 import { getArticleBySlug } from "./lib/articles.ts";
 
 // Create a published article with a resolvable slug for the public query.
-const pubArticle = await Article.create({
+await Article.create({
   title: TEST_ARTICLE_TITLE_1,
   slug: "6e5-e2e-test-article-1",
   summary: "Test article for Phase 6E.5 integration testing.",
