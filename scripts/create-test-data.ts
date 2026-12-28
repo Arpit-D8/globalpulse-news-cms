@@ -61,13 +61,13 @@ async function main() {
     console.log(`  Found author: ${author.name}`);
   }
 
-  const catIds: Record<string, string> = {};
-  createdCats.forEach((cat) => { catIds[cat.name] = cat._id; });
+  const catIds: Record<string, mongoose.Types.ObjectId> = {};
+  createdCats.forEach((cat) => { catIds[cat.name] = new mongoose.Types.ObjectId(cat._id); });
 
-  const tagIds: Record<string, string> = {};
-  createdTags.forEach((tag) => { tagIds[tag.name] = tag._id; });
+  const tagIds: Record<string, mongoose.Types.ObjectId> = {};
+  createdTags.forEach((tag) => { tagIds[tag.name] = new mongoose.Types.ObjectId(tag._id); });
 
-  const authorId = author._id;
+  const authorId = new mongoose.Types.ObjectId(author._id);
 
   // Always create test articles (check by slug to avoid duplicates)
   console.log('\nCreating test articles...');
