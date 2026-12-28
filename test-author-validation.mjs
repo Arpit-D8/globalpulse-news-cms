@@ -16,7 +16,7 @@ const authorCreateSchema = z
     photoUrl: z
       .string()
       .url("Photo URL must be a valid URL")
-      .superRefine((val, ctx) => {
+      .superRefine((val) => {
         if (val === "") return;
       })
       .optional(),
@@ -53,7 +53,7 @@ const authorCreateSchema = z
 
 function runTest(name, input, shouldPass) {
   try {
-    const result = authorCreateSchema.parse(input);
+    authorCreateSchema.parse(input);
     if (shouldPass) {
       console.log(name + ": PASS");
     } else {
