@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { TagForm } from "@/components/admin/tags/TagForm";
 import { useEditTag } from "@/lib/hooks/useEditTag";
 import { tagClient } from "@/lib/api/tagClient";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import type { AdminTag } from "@/lib/types/admin-tag";
 
 // ---------------------------------------------------------------------------
@@ -21,20 +21,32 @@ export default function EditTagPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchTag = useCallback(async () => {
-    try {
-      const data = await tagClient.getById(id);
-      setTag(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch tag");
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
   useEffect(() => {
-    fetchTag();
-  }, [fetchTag]);
+    let cancelled = false;
+
+    const loadTag = async () => {
+      try {
+        const data = await tagClient.getById(id);
+        if (!cancelled) {
+          setTag(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to fetch tag");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadTag();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const handleUpdated = () => {
     router.push("/admin/tags");
