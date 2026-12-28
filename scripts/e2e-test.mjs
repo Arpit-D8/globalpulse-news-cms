@@ -16,9 +16,6 @@
 import mongoose from "mongoose";
 import Tag from "./models/Tag";
 import Article from "./models/Article";
-import Category from "./models/Category";
-import Author from "./models/Author";
-import Media from "./models/Media";
 import { getArticlesByTag, serializeArticle } from "./lib/articles";
 
 const MONGODB_URI = process.env.MONGODB_URI;
