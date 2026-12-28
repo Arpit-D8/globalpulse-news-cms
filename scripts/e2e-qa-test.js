@@ -17,6 +17,9 @@ const http = require('http');
 const mongoose = require('mongoose');
 require('dotenv').config({ path: '.env.local' });
 
+const adminEmail = process.env.ADMIN_EMAIL;
+const adminPassword = process.env.ADMIN_PASSWORD;
+
 // ---------------------------------------------------------------------------
 // Test harness
 // ---------------------------------------------------------------------------
@@ -179,7 +182,11 @@ async function testAuthentication() {
         });
       });
       
-      const formData = `email=${encodeURIComponent('vidarbhaprint57@gmail.com')}&password=${encodeURIComponent('Vidarbha@2026!')}&csrfToken=${encodeURIComponent(csrfToken)}&callbackUrl=http://localhost:3000/admin`;
+      if (!adminEmail || !adminPassword) {
+        reject(new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env.local before running the QA suite.'));
+        return;
+      }
+      const formData = `email=${encodeURIComponent(adminEmail)}&password=${encodeURIComponent(adminPassword)}&csrfToken=${encodeURIComponent(csrfToken)}&callbackUrl=http://localhost:3000/admin`;
       req.write(formData);
       req.on('error', reject);
       req.end();
@@ -193,7 +200,7 @@ async function testAuthentication() {
     });
     assertEqual(res.status, 200, 'Session endpoint status');
     assert(res.body.user, 'User present in session');
-    assertEqual(res.body.user.email, 'vidarbhaprint57@gmail.com', 'Email matches');
+    assertEqual(res.body.user.email, adminEmail, 'Email matches');
     assertEqual(res.body.user.role, 'admin', 'Role is admin');
   });
   
