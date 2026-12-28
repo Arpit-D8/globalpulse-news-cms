@@ -4,11 +4,11 @@
 const MONGO_URI = "mongodb://localhost:27017/news-website";
 
 // Load Mongoose models from the project
-const mongoose = require("mongoose");
 
-mongoose.set("strictQuery", false);
 
 async function runTests() {
+  const { default: mongoose } = await import("mongoose");
+  mongoose.set("strictQuery", false);
   await mongoose.connect(MONGO_URI);
   console.log("Connected to MongoDB");
 
