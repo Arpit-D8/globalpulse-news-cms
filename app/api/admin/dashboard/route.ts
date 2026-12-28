@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { getDashboardAnalytics } from "@/lib/services/dashboard.service";
 import { handleService, successResponse } from "@/lib/api/response";
 import { requireAdmin } from "@/lib/auth-guard";
