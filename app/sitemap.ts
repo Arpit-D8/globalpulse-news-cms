@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import type { MetadataRoute } from "next";
 import { getPublishedArticles } from "@/lib/articles";
 import { connectDB } from "@/lib/mongodb";
