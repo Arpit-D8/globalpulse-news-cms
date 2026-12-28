@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
 export default function Error({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
