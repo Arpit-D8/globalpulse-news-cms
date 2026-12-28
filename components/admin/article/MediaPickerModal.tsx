@@ -145,21 +145,34 @@ export function MediaPickerModal({
   }, []);
 
   /**
-   * Reset modal state when it opens.
+   * Reset transient picker state when the modal is closed by the user.
+   * Keeping this in event handlers avoids synchronous state updates in effects.
    */
-  useEffect(() => {
-    if (open) {
-      setSearch("");
-      setPage(1);
-    }
-  }, [open]);
+  const handleClose = useCallback(() => {
+    setSearch("");
+    setPage(1);
+    setSelectedId(null);
+    onClose();
+  }, [onClose]);
 
   /**
    * Fetch media when search or page changes.
+   * Defer request startup so the effect does not synchronously trigger state updates.
    */
   useEffect(() => {
     if (!open) return;
-    fetchMedia(search, page);
+
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        fetchMedia(search, page);
+      }
+    });
+
+    return () => {
+      active = false;
+      abortControllerRef.current?.abort();
+    };
   }, [open, search, page, fetchMedia]);
 
   /**
@@ -196,6 +209,9 @@ export function MediaPickerModal({
     setSelectedId(selectedMedia._id);
     // Close modal and notify parent after a brief delay for visual feedback.
     setTimeout(() => {
+      setSearch("");
+      setPage(1);
+      setSelectedId(null);
       onSelect(selectedMedia);
     }, 200);
   }, [onSelect]);
@@ -217,13 +233,13 @@ export function MediaPickerModal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        handleClose();
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  }, [open, handleClose]);
 
   // Don't render anything when the modal is closed.
   if (!open) return null;
@@ -243,7 +259,7 @@ export function MediaPickerModal({
             <h2 className="text-xl font-bold text-neutral-800">Select an Image</h2>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="rounded-lg border border-neutral-300 bg-white p-2 text-neutral-600 transition hover:bg-neutral-100"
               aria-label="Close modal"
             >
