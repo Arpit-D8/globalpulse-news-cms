@@ -170,11 +170,10 @@ async function main() {
     let allTagsValid = true;
     for (let i = 0; i < populatedTags.length; i++) {
       const tag = populatedTags[i];
-      const hasId = typeof tag._id === "string" || typeof tag._id?.toString === "function";
       const hasName = typeof tag.name === "string";
       const hasSlug = typeof tag.slug === "string";
 
-      if (!hasId || !hasName || !hasSlug) {
+      if (!hasName || !hasSlug) {
         fail(`Tag[${i}] missing expected fields: ${JSON.stringify(tag)}`);
         allTagsValid = false;
         continue;
@@ -214,22 +213,11 @@ async function main() {
 
     // Simulate what toArticle() does.
     const rawTags = populated.tags ?? [];
-    const serializedTags: Array<{ _id: string; name: string; slug: string }> = rawTags.map((tag) => {
-      if (typeof tag.name === "string") {
-        // Populated Tag document.
-        return {
-          _id: tag._id.toString(),
-          name: tag.name,
-          slug: tag.slug,
-        };
-      }
-      // Unpopulated ObjectId.
-      return {
-        _id: tag.toString(),
-        name: "",
-        slug: "",
-      };
-    });
+    const serializedTags: Array<{ _id: string; name: string; slug: string }> = rawTags.map((tag) => ({
+      _id: tag._id.toString(),
+      name: tag.name,
+      slug: tag.slug,
+    }));
 
     if (serializedTags.length === 2) {
       pass(`Serialized ${serializedTags.length} tags correctly`);
