@@ -288,10 +288,10 @@ async function main() {
     const authorMap = await seedAuthors(db);
 
     // Step 2: Migrate articles
-    const migrationResult = await migrateArticles(db, authorMap);
+    await migrateArticles(db, authorMap);
 
     // Step 3: Verify
-    const verificationResult = await verifyMigration(db);
+    await verifyMigration(db);
 
     console.log("\n" + "=".repeat(60));
     console.log("✅ Migration completed successfully!");
