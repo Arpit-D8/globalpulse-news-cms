@@ -7,7 +7,6 @@ import {
   type AdminArticle,
   type AdminArticleStatus,
   type ArticleAuthor,
-  type ArticleCategory,
   STATUS_LABELS,
 } from "@/lib/types/admin-article";
 import { formatAdminDate } from "@/lib/utils/date";
