@@ -12,7 +12,7 @@ import { useState } from "react";
 
 export default function NewTagPage() {
   const router = useRouter();
-  const [open, setOpen] = useState(true);
+  const [, setOpen] = useState(true);
 
   const {
     form,
