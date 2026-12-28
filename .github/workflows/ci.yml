@@ -84,7 +84,7 @@ jobs:
         run: npx vercel@latest build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy prebuilt production output
-        run: npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: npx vercel@latest deploy --prebuilt --archive=tgz --prod --token="$VERCEL_TOKEN"
 
   # Preview deployment: pull requests
   preview:
@@ -117,4 +117,4 @@ jobs:
           CLOUDINARY_API_SECRET: ci-placeholder
 
       - name: Deploy preview output
-        run: npx vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN"
+        run: npx vercel@latest deploy --prebuilt --archive=tgz --token="$VERCEL_TOKEN"
