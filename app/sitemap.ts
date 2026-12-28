@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getPublishedArticles } from "@/lib/articles";
+import { connectDB } from "@/lib/mongodb";
+import TagModel from "@/models/Tag";
+import { CATEGORIES, CATEGORY_CONFIG } from "@/lib/constants";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://globalpulse-news-cms.vercel.app";
@@ -16,10 +19,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.5,
     },
+    ...CATEGORIES.map((category) => ({
+      url: `${siteUrl}/category/${CATEGORY_CONFIG[category].slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
   ];
 
   try {
-    const articles = await getPublishedArticles({ limit: 1000 });
+    await connectDB();
+    const [articles, tags] = await Promise.all([
+      getPublishedArticles({ limit: 1000 }),
+      TagModel.find({ isActive: true }).select("slug").lean(),
+    ]);
+
     const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
       url: `${siteUrl}/articles/${encodeURIComponent(article.slug)}`,
       lastModified: article.updatedAt || article.publishedAt || undefined,
@@ -27,9 +40,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    return [...staticRoutes, ...articleRoutes];
+    const tagRoutes: MetadataRoute.Sitemap = tags.map((tag) => ({
+      url: `${siteUrl}/tags/${encodeURIComponent(tag.slug)}`,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+
+    return [...staticRoutes, ...articleRoutes, ...tagRoutes];
   } catch (error) {
-    console.error("Unable to generate article sitemap:", error);
+    console.error("Unable to generate complete sitemap:", error);
     return staticRoutes;
   }
 }
