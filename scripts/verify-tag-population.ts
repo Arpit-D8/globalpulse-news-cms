@@ -6,10 +6,11 @@
  */
 
 import { connectDB } from "@/lib/mongodb";
-import Article from "@/models/Article";
-import Tag from "@/models/Tag";
-import Category from "@/models/Category";
-import Author from "@/models/Author";
+import type { HydratedDocument } from "mongoose";
+import Article, { type ArticleDocument } from "@/models/Article";
+import Tag, { type TagDocument } from "@/models/Tag";
+import Category, { type CategoryDocument } from "@/models/Category";
+import Author, { type AuthorDocument } from "@/models/Author";
 import { ObjectId } from "mongodb";
 
 // ---------------------------------------------------------------------------
@@ -52,11 +53,11 @@ async function main() {
   const testArticleTitle = `Verify Article ${timestamp}`;
   const testArticleSlug = `verify-article-${timestamp}`;
 
-  let testTag1: any;
-  let testTag2: any;
-  let testCategory: any;
-  let testAuthor: any;
-  let testArticle: any;
+  let testTag1: HydratedDocument<TagDocument> | undefined;
+  let testTag2: HydratedDocument<TagDocument> | undefined;
+  let testCategory: HydratedDocument<CategoryDocument> | undefined;
+  let testAuthor: HydratedDocument<AuthorDocument> | undefined;
+  let testArticle: HydratedDocument<ArticleDocument> | undefined;
 
   try {
     // ------------------------------------------------------------------
@@ -141,7 +142,7 @@ async function main() {
     // ------------------------------------------------------------------
     info("Testing Article.findById().populate('tags')");
 
-    const populated = await Article.findById(testArticle._id).populate("tags");
+    const populated = await Article.findById(testArticle._id).populate<{ tags: HydratedDocument<TagDocument>[] }>("tags");
 
     if (!populated) {
       fail("Article not found after creation");
@@ -169,19 +170,18 @@ async function main() {
     let allTagsValid = true;
     for (let i = 0; i < populatedTags.length; i++) {
       const tag = populatedTags[i];
-      const hasId = typeof (tag as any)._id === "string" || (tag as any)._id?.toString;
-      const hasName = typeof (tag as any).name === "string";
-      const hasSlug = typeof (tag as any).slug === "string";
+      const hasName = typeof tag.name === "string";
+      const hasSlug = typeof tag.slug === "string";
 
-      if (!hasId || !hasName || !hasSlug) {
+      if (!hasName || !hasSlug) {
         fail(`Tag[${i}] missing expected fields: ${JSON.stringify(tag)}`);
         allTagsValid = false;
         continue;
       }
 
-      const tagId = (tag as any)._id.toString?.() ?? (tag as any)._id;
-      const tagName = (tag as any).name;
-      const tagSlug = (tag as any).slug;
+      const tagId = tag._id.toString();
+      const tagName = tag.name;
+      const tagSlug = tag.slug;
 
       const idx = expectedTagIds.indexOf(tagId);
       if (idx === -1) {
@@ -213,22 +213,11 @@ async function main() {
 
     // Simulate what toArticle() does.
     const rawTags = populated.tags ?? [];
-    const serializedTags: Array<{ _id: string; name: string; slug: string }> = rawTags.map((tag: any) => {
-      if (typeof tag.name === "string") {
-        // Populated Tag document.
-        return {
-          _id: tag._id.toString?.() ?? tag._id,
-          name: tag.name,
-          slug: tag.slug,
-        };
-      }
-      // Unpopulated ObjectId.
-      return {
-        _id: tag.toString?.() ?? tag,
-        name: "",
-        slug: "",
-      };
-    });
+    const serializedTags: Array<{ _id: string; name: string; slug: string }> = rawTags.map((tag) => ({
+      _id: tag._id.toString(),
+      name: tag.name,
+      slug: tag.slug,
+    }));
 
     if (serializedTags.length === 2) {
       pass(`Serialized ${serializedTags.length} tags correctly`);
