@@ -93,7 +93,7 @@ function fetchJSON(url, options = {}) {
             headers: res.headers,
             body: data ? JSON.parse(data) : null
           });
-        } catch (e) {
+        } catch {
           resolve({
             status: res.statusCode,
             headers: res.headers,
