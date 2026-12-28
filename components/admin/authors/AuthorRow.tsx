@@ -5,7 +5,6 @@ import { memo } from "react";
 import { StatusBadge } from "@/components/admin/shared/StatusBadge";
 import {
   type AdminAuthor,
-  type AuthorStatus,
   STATUS_LABELS,
   toAuthorStatus,
 } from "@/lib/types/admin-author";
