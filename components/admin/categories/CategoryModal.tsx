@@ -13,6 +13,8 @@ type CategoryModalProps = {
   category?: Category;
 };
 
+type CategoryFormState = ReturnType<typeof useCreateCategory>;
+
 export function CategoryModal({
   open,
   onClose,
@@ -20,9 +22,80 @@ export function CategoryModal({
   onUpdated,
   category,
 }: CategoryModalProps) {
-  const isEdit = !!category;
+  if (!open) return null;
 
-  // Use the appropriate hook based on mode
+  return category ? (
+    <EditCategoryModalContent
+      category={category}
+      onClose={onClose}
+      onUpdated={onUpdated}
+    />
+  ) : (
+    <CreateCategoryModalContent onClose={onClose} onCreated={onCreated} />
+  );
+}
+
+function CreateCategoryModalContent({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated?: () => void;
+}) {
+  const formState = useCreateCategory(() => {
+    onClose();
+    onCreated?.();
+  });
+
+  return (
+    <CategoryModalFrame
+      formState={formState}
+      onClose={onClose}
+      title="New Category"
+      description="Add a category to organize your content."
+      isEdit={false}
+    />
+  );
+}
+
+function EditCategoryModalContent({
+  category,
+  onClose,
+  onUpdated,
+}: {
+  category: Category;
+  onClose: () => void;
+  onUpdated?: () => void;
+}) {
+  const formState = useEditCategory(category, () => {
+    onClose();
+    onUpdated?.();
+  });
+
+  return (
+    <CategoryModalFrame
+      formState={formState}
+      onClose={onClose}
+      title="Edit Category"
+      description={`Update the "${category.name}" category.`}
+      isEdit={true}
+    />
+  );
+}
+
+function CategoryModalFrame({
+  formState,
+  onClose,
+  title,
+  description,
+  isEdit,
+}: {
+  formState: CategoryFormState;
+  onClose: () => void;
+  title: string;
+  description: string;
+  isEdit: boolean;
+}) {
   const {
     form,
     setForm,
@@ -31,55 +104,39 @@ export function CategoryModal({
     submitError,
     handleSubmit,
     reset,
-  } = isEdit
-    ? useEditCategory(category, () => {
-        onClose();
-        onUpdated?.();
-      })
-    : useCreateCategory(() => {
-        onClose();
-        onCreated?.();
-      });
+  } = formState;
 
-  // Reset form when modal closes
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      reset();
-      onClose();
-    }
+  const handleClose = () => {
+    reset();
+    onClose();
   };
-
-  if (!open) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 transition-opacity"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleOpenChange(false);
+        if (e.target === e.currentTarget) handleClose();
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") handleOpenChange(false);
+        if (e.key === "Escape") handleClose();
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={isEdit ? "Edit Category" : "Create Category"}
+      aria-label={title}
     >
       <div className="w-full max-w-lg scale-100 transform rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl transition-all">
-        {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-black tracking-tight text-neutral-950">
-              {isEdit ? "Edit Category" : "New Category"}
+              {title}
             </h2>
             <p className="mt-1 text-sm font-medium text-neutral-500">
-              {isEdit
-                ? `Update the "${category!.name}" category.`
-                : "Add a category to organize your content."}
+              {description}
             </p>
           </div>
           <button
             type="button"
-            onClick={() => handleOpenChange(false)}
+            onClick={handleClose}
             className="rounded-lg p-2 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
             aria-label="Close modal"
           >
@@ -100,14 +157,12 @@ export function CategoryModal({
           </button>
         </div>
 
-        {/* Submit error */}
         {submitError && (
           <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4">
             <p className="text-sm font-bold text-red-700">{submitError}</p>
           </div>
         )}
 
-        {/* Form */}
         <CategoryForm
           form={form}
           setForm={setForm}
