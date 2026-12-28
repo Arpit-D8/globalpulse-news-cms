@@ -156,8 +156,8 @@ async function main() {
   
   const allArticles = await Article.find({}).lean();
   
-  let articlesWithMissingTags = 0;
-  let articlesWithNullTags = 0;
+  const articlesWithMissingTags = 0;
+  const articlesWithNullTags = 0;
   let articlesWithEmptyTags = 0;
   let articlesWithTags = 0;
   let totalTagValues = 0;
@@ -211,7 +211,6 @@ async function main() {
   
   console.log(`Tag strings with multiple spellings: ${normalizationGroups.length}`);
   for (const [normalized, values] of normalizationGroups) {
-    const uniqueValues = [...new Set(values)];
     const counts = new Map<string, number>();
     for (const v of values) counts.set(v, (counts.get(v) || 0) + 1);
     
@@ -309,7 +308,6 @@ async function main() {
   const tagNames = new Map(allTags.map((t) => [normalizeTag(t.name as string), t]));
   
   let exactMatch = 0;
-  let nameMatch = 0;
   let caseWhitespaceVariant = 0;
   let unmatched = 0;
   const unmatchedTags: string[] = [];
@@ -415,7 +413,7 @@ async function main() {
   let unmatchedArticles = 0;
   let ambiguousArticles = 0;
   let malformedArticles = 0;
-  let mixedArticles = 0;
+  const mixedArticles = 0;
   
   for (const item of articleTagMap) {
     const hasMalformed = item.tags.some((t) => !t.trim() || t.length > 50);
